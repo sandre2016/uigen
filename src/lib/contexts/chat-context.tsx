@@ -5,6 +5,7 @@ import {
   useContext,
   ReactNode,
   useEffect,
+  useRef,
 } from "react";
 import { useChat as useAIChat } from "@ai-sdk/react";
 import { Message } from "ai";
@@ -32,6 +33,7 @@ export function ChatProvider({
   initialMessages = [],
 }: ChatContextProps & { children: ReactNode }) {
   const { fileSystem, handleToolCall } = useFileSystem();
+  const processedToolCallIds = useRef<Set<string>>(new Set());
 
   const {
     messages,
@@ -46,10 +48,23 @@ export function ChatProvider({
       files: fileSystem.serialize(),
       projectId,
     },
-    onToolCall: ({ toolCall }) => {
-      handleToolCall(toolCall);
-    },
   });
+
+  // Sync VFS from server-side tool invocations streamed in messages.
+  // onToolCall only fires for client-side tools (no execute fn), so we watch
+  // messages directly to catch str_replace_editor / file_manager results.
+  useEffect(() => {
+    for (const message of messages) {
+      if (message.role !== "assistant") continue;
+      const invocations = (message as any).toolInvocations ?? [];
+      for (const inv of invocations) {
+        if (inv.state === "result" && !processedToolCallIds.current.has(inv.toolCallId)) {
+          processedToolCallIds.current.add(inv.toolCallId);
+          handleToolCall({ toolName: inv.toolName, args: inv.args });
+        }
+      }
+    }
+  }, [messages, handleToolCall]);
 
   // Track anonymous work
   useEffect(() => {

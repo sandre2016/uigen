@@ -69,6 +69,9 @@ export class MockLanguageModel implements LanguageModelV1 {
     if (promptLower.includes("form")) {
       componentType = "form";
       componentName = "ContactForm";
+    } else if (promptLower.includes("testimonial")) {
+      componentType = "testimonial";
+      componentName = "TestimonialCard";
     } else if (promptLower.includes("card")) {
       componentType = "card";
       componentName = "Card";
@@ -196,6 +199,118 @@ The component is now ready to use. You can see the preview on the right side of 
 
   private getComponentCode(componentType: string): string {
     switch (componentType) {
+      case "testimonial":
+        return `import { useState } from 'react';
+
+const stars = (n) =>
+  Array.from({ length: 5 }, (_, i) => (
+    <svg key={i} style={{ width: 16, height: 16 }} viewBox="0 0 24 24" fill={i < n ? '#facc15' : 'none'} stroke={i < n ? '#facc15' : '#4b5563'} strokeWidth={1.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+    </svg>
+  ));
+
+const testimonials = [
+  {
+    id: 1,
+    quote: "Working with this team completely changed how we think about product design. The attention to detail is unlike anything I've experienced before.",
+    author: "Sofia Reyes",
+    role: "Head of Product",
+    company: "Luminary",
+    rating: 5,
+  },
+  {
+    id: 2,
+    quote: "I was skeptical at first, but the results speak for themselves. Conversion up 40% in the first month. Absolutely worth it.",
+    author: "Marcus Kim",
+    role: "CEO",
+    company: "Vanta",
+    rating: 5,
+  },
+  {
+    id: 3,
+    quote: "The best design partner we've ever had. They understand the product vision and translate it into something users actually love.",
+    author: "Priya Nair",
+    role: "VP Engineering",
+    company: "Drift",
+    rating: 4,
+  },
+];
+
+const TestimonialCard = ({ quote, author, role, company, rating }) => {
+  const initials = author.split(' ').map((n) => n[0]).join('');
+  return (
+    <div style={{
+      background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)',
+      borderRadius: 24,
+      padding: '2rem',
+      position: 'relative',
+      overflow: 'hidden',
+      minWidth: 320,
+      maxWidth: 440,
+    }}>
+      <div style={{
+        position: 'absolute', top: -40, right: -40,
+        width: 180, height: 180, borderRadius: '50%',
+        background: 'radial-gradient(circle, #a855f7, #6366f1)',
+        opacity: 0.18, filter: 'blur(40px)',
+        pointerEvents: 'none',
+      }} />
+      <div style={{
+        position: 'absolute', top: 16, right: 24,
+        fontSize: '6rem', fontWeight: 900, lineHeight: 1,
+        color: 'rgba(255,255,255,0.07)', userSelect: 'none',
+        pointerEvents: 'none',
+      }}>&ldquo;</div>
+
+      <div style={{ display: 'flex', gap: 4, marginBottom: '1.25rem' }}>
+        {stars(rating)}
+      </div>
+
+      <p style={{
+        color: 'rgba(255,255,255,0.88)', fontSize: '1rem',
+        lineHeight: 1.7, fontWeight: 300, marginBottom: '1.75rem',
+        position: 'relative',
+      }}>
+        &ldquo;{quote}&rdquo;
+      </p>
+
+      <div style={{
+        height: 1, marginBottom: '1.25rem',
+        background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.12), transparent)',
+      }} />
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div style={{
+          width: 42, height: 42, borderRadius: '50%', flexShrink: 0,
+          background: 'linear-gradient(135deg, #a855f7, #6366f1)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: '0.8rem', fontWeight: 700, color: '#fff',
+          boxShadow: '0 0 0 2px rgba(168,85,247,0.45)',
+        }}>
+          {initials}
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ color: '#fff', fontWeight: 600, fontSize: '0.9rem' }}>{author}</div>
+          <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.78rem' }}>{role} · {company}</div>
+        </div>
+        <span style={{
+          background: 'rgba(168,85,247,0.18)',
+          border: '1px solid rgba(168,85,247,0.3)',
+          color: '#d8b4fe',
+          borderRadius: 999,
+          padding: '0.2rem 0.7rem',
+          fontSize: '0.72rem',
+          fontWeight: 600,
+          letterSpacing: '0.05em',
+        }}>{company}</span>
+      </div>
+    </div>
+  );
+};
+
+export default TestimonialCard;
+export { testimonials };`;
+
       case "form":
         return `import React, { useState } from 'react';
 
@@ -370,6 +485,8 @@ export default Counter;`;
         return "    console.log('Form submitted:', formData);";
       case "card":
         return '      <div className="p-6">';
+      case "testimonial":
+        return "  const initials = author.split(' ').map((n) => n[0]).join('');";
       default:
         return "  const increment = () => setCount(count + 1);";
     }
@@ -381,12 +498,29 @@ export default Counter;`;
         return "    console.log('Form submitted:', formData);\n    alert('Thank you! We\\'ll get back to you soon.');";
       case "card":
         return '      <div className="p-6 hover:bg-gray-50 transition-colors">';
+      case "testimonial":
+        return "  const initials = author.split(' ').map((n) => n[0]).join('').toUpperCase();";
       default:
         return "  const increment = () => setCount(prev => prev + 1);";
     }
   }
 
   private getAppCode(componentName: string): string {
+    if (componentName === "TestimonialCard") {
+      return `import TestimonialCard, { testimonials } from '@/components/TestimonialCard';
+
+export default function App() {
+  return (
+    <div style={{ minHeight: '100vh', background: '#0a0a0f', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.5rem', padding: '3rem 1rem' }}>
+      <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>What our clients say</p>
+      {testimonials.map((t) => (
+        <TestimonialCard key={t.id} {...t} />
+      ))}
+    </div>
+  );
+}`;
+    }
+
     if (componentName === "Card") {
       return `import Card from '@/components/Card';
 
@@ -394,7 +528,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-8">
       <div className="w-full max-w-md">
-        <Card 
+        <Card
           title="Amazing Product"
           description="This is a fantastic product that will change your life. Experience the difference today!"
           actions={
